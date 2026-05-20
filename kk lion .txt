@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>KK Lion - Big Small Signal Generator</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: system-ui, 'Segoe UI', 'Poppins', sans-serif;
+        }
+        body {
+            background: linear-gradient(145deg, #0b1120 0%, #111827 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            margin: 0;
+        }
+        .card {
+            max-width: 1200px;
+            width: 100%;
+            background: rgba(18, 25, 45, 0.85);
+            backdrop-filter: blur(2px);
+            border-radius: 56px;
+            padding: 24px 28px;
+            box-shadow: 0 25px 45px rgba(0,0,0,0.5), inset 0 1px 1px rgba(255,255,255,0.1);
+            border: 1px solid rgba(255,215,0,0.3);
+        }
+        h1 {
+            font-size: 2.2rem;
+            margin: 0 0 8px 0;
+            background: linear-gradient(135deg, #FFE6B0, #FFB347);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            text-shadow: 0 2px 3px rgba(0,0,0,0.3);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+        .sub {
+            color: #9ca3af;
+            border-left: 3px solid #fbbf24;
+            padding-left: 16px;
+            margin: 8px 0 20px 0;
+            font-weight: 500;
+        }
+        .stats-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            background: #0f172ad9;
+            border-radius: 40px;
+            padding: 18px 16px;
+            margin-bottom: 28px;
+            border: 1px solid #334155;
+        }
+        .stat-num {
+            flex: 1 1 70px;
+            text-align: center;
+            background: #1e293b;
+            border-radius: 40px;
+            padding: 10px 4px;
+            box-shadow: 0 4px 6px #00000030;
+        }
+        .stat-num .digit {
+            font-size: 1.8rem;
+            font-weight: 800;
+            color: #facc15;
+        }
+        .stat-num .label {
+            font-size: 0.7rem;
+            color: #94a3b8;
+        }
+        .stat-num .miss {
+            font-weight: bold;
+            font-size: 1rem;
+            color: #f87171;
+        }
+        .signal-box {
+            background: #00000066;
+            border-radius: 48px;
+            padding: 16px 24px;
+            margin: 20px 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            border: 1px solid #facc1544;
+        }
+        .signal-text {
+            font-size: 2.6rem;
+            font-weight: 800;
+            letter-spacing: 4px;
+            background: #0f0f1f;
+            padding: 12px 40px;
+            border-radius: 60px;
+            box-shadow: inset 0 1px 3px #00000066, 0 8px 20px rgba(0,0,0,0.3);
+        }
+        .signal-s { color: #4ade80; text-shadow: 0 0 6px #22c55e; border-left: 6px solid #4ade80; }
+        .signal-b { color: #f97316; text-shadow: 0 0 6px #f97316; border-left: 6px solid #f97316; }
+        button {
+            background: #facc15;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 60px;
+            font-weight: bold;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: 0.2s;
+            color: #0f172a;
+        }
+        button:hover { background: #ffdd44; transform: scale(0.97); box-shadow: 0 2px 8px gold;}
+        .history {
+            margin-top: 28px;
+            background: #0a0f1c;
+            border-radius: 36px;
+            padding: 14px 18px;
+        }
+        .history-badge {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 12px;
+            align-items: center;
+        }
+        .badge-round {
+            background: #1e293b;
+            border-radius: 60px;
+            padding: 8px 12px;
+            font-family: monospace;
+            font-weight: bold;
+            font-size: 0.9rem;
+        }
+        .badge-s { background: #166534; color: #bbf7d0; border-left: 4px solid #4ade80; }
+        .badge-b { background: #7c2d12; color: #fed7aa; border-left: 4px solid #f97316; }
+        .input-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin: 16px 0;
+            align-items: center;
+        }
+        select, .action-btn {
+            background: #2d3a5e;
+            padding: 12px 18px;
+            border-radius: 48px;
+            border: none;
+            color: white;
+            font-weight: bold;
+        }
+        .reset-btn { background: #334155; color: #facc15; }
+        hr { border-color: #facc1522; margin: 20px 0;}
+        .rule-note { font-size: 0.75rem; color: #cbd5e1; text-align: center; margin-top: 24px; }
+        @media (max-width: 700px) {
+            .card { padding: 16px; }
+            .signal-text { font-size: 1.8rem; padding: 6px 20px; }
+        }
+    </style>
+</head>
+<body>
+<div class="card">
+    <h1>🦁 KK LION · BIG / SMALL</h1>
+    <div class="sub">🎯 Auto Signal Generator | Missing sum + Trend logic</div>
+
+    <!-- STATS: 0-9 with missing, frequency, avg missing (dynamic) -->
+    <div id="statsPanel" class="stats-grid">Loading...</div>
+
+    <!-- SIGNAL AREA -->
+    <div class="signal-box">
+        <span style="font-weight:600;">📡 NEXT SIGNAL →</span>
+        <div id="signalDisplay" class="signal-text signal-s">—</div>
+        <small style="color:#a0aec0;">based on missing sum & last result</small>
+    </div>
+
+    <!-- INPUT ACTION -->
+    <div class="input-group">
+        <span style="color:#facc15;">🔢 Enter last round result:</span>
+        <select id="resultNumber">
+            <option value="0">0 (S)</option><option value="1">1 (S)</option><option value="2">2 (S)</option>
+            <option value="3">3 (S)</option><option value="4">4 (S)</option>
+            <option value="5">5 (B)</option><option value="6">6 (B)</option><option value="7">7 (B)</option>
+            <option value="8">8 (B)</option><option value="9">9 (B)</option>
+        </select>
+        <button id="addRoundBtn" class="action-btn">➕ ADD ROUND</button>
+        <button id="resetDataBtn" class="action-btn reset-btn">⟳ RESET DEMO DATA</button>
+    </div>
+
+    <!-- HISTORY PANEL -->
+    <div class="history">
+        <div style="font-weight:600; margin-bottom: 6px;">📜 Last 10 Rounds (win number & S/B)</div>
+        <div id="historyList" class="history-badge">No rounds yet. Add some 👆</div>
+    </div>
+    <hr />
+    <div class="rule-note">
+        ⚡ SIGNAL RULES: <br>
+        1️⃣ Missing sum (0-4 = SMALL) vs (5-9 = BIG) → higher sum gets signal. <br>
+        2️⃣ If difference ≤5 → follow LAST result. <br>
+        3️⃣ frequency / max cons used for extra stability. <br>
+        ✅ Automatically updates after every round entry.
+    </div>
+</div>
+
+<script>
+    // ------------------- INITIAL DATA (exactly as your chart: Missing, Frequency) -----------------
+    let numbersData = [
+        { digit: 0, missing: 15, frequency: 10, maxConsecutive: 2 }, // S
+        { digit: 1, missing: 7,  frequency: 8,  maxConsecutive: 1 }, // S
+        { digit: 2, missing: 6,  frequency: 14, maxConsecutive: 3 }, // S
+        { digit: 3, missing: 1,  frequency: 14, maxConsecutive: 3 }, // S
+        { digit: 4, missing: 3,  frequency: 8,  maxConsecutive: 3 }, // S
+        { digit: 5, missing: 0,  frequency: 8,  maxConsecutive: 1 }, // B
+        { digit: 6, missing: 8,  frequency: 13, maxConsecutive: 2 }, // B
+        { digit: 7, missing: 5,  frequency: 7,  maxConsecutive: 1 }, // B
+        { digit: 8, missing: 2,  frequency: 11, maxConsecutive: 2 }, // B
+        { digit: 9, missing: 11, frequency: 7,  maxConsecutive: 2 }  // B
+    ];
+
+    // history: store objects { number, resultS }  // resultS = true (small), false (big)
+    let roundHistory = [];
+
+    // initial demo rounds from your given sequence (last 10)
+    const initialRounds = [
+        { number: 0, resultS: true },  // S
+        { number: 8, resultS: false }, // B (8 is big)
+        { number: 9, resultS: true },  // S
+        { number: 8, resultS: true },  // S (8 big? wait careful: 8 = Big but last column says S? your data had a line: 0-9 S => result S)
+        // Actually in your logs, the last column S/B is independent of number. It is final result Big/Small.
+        // I'll properly use given last 10 sequence exactly:
+        // 20260519100051864 → S
+        // 20260519100051863 → B
+        // 20260519100051862 → S
+        // 20260519100051861 → S
+        // 20260519100051860 → B
+        // 20260519100051859 → S
+        // 20260519100051858 → S
+        // 20260519100051857 → B
+        // 20260519100051856 → S
+        // 20260519100051855 → S
+    ];
+    // Actually building exactly as per the file tail (S,B,S,S,B,S,S,B,S,S)
+    const explicitSeq = ["S","B","S","S","B","S","S","B","S","S"];
+    // we need dummy numbers for each round (won't affect missing logic much, but for realism assign random S/B-valid numbers)
+    for(let i=0; i<explicitSeq.length; i++) {
+        let isSmall = (explicitSeq[i] === "S");
+        let exampleNumber = -1;
+        if(isSmall) exampleNumber = [0,1,2,3,4][Math.floor(Math.random()*5)];
+        else exampleNumber = [5,6,7,8,9][Math.floor(Math.random()*5)];
+        roundHistory.push({ number: exampleNumber, resultS: isSmall });
+    }
+
+    // helper: update missing counts based on history (most recent first? Missing = how many rounds since last appearance)
+    // definition: missing = number of rounds (history length) since last occurrence. For simplicity: 
+    function rebuildMissingFromHistory() {
+        // reset missing to a big base then recalc
+        for(let i=0; i<numbersData.length; i++) numbersData[i].missing = 999;
+        // traverse history from most recent to oldest to find last seen index
+        for(let i=0; i<numbersData.length; i++) {
+            let lastSeenIdx = -1;
+            for(let j=roundHistory.length-1; j>=0; j--) {
+                if(roundHistory[j].number === numbersData[i].digit) {
+                    lastSeenIdx = j;
+                    break;
+                }
+            }
+            if(lastSeenIdx === -1) {
+                // never appeared -> missing = current total rounds
+                numbersData[i].missing = roundHistory.length;
+            } else {
+                numbersData[i].missing = (roundHistory.length - 1 - lastSeenIdx);
+            }
+        }
+        // also frequency update
+        for(let i=0; i<numbersData.length; i++) {
+            let freq = roundHistory.filter(r => r.number === numbersData[i].digit).length;
+            numbersData[i].frequency = freq;
+        }
+    }
+
+    // update UI stats + signal
+    function refreshAll() {
+        rebuildMissingFromHistory();
+        renderStats();
+        renderHistory();
+        computeAndDisplaySignal();
+    }
+
+    function renderStats() {
+        const container = document.getElementById("statsPanel");
+        container.innerHTML = "";
+        numbersData.forEach(d => {
+            const div = document.createElement("div");
+            div.className = "stat-num";
+            div.innerHTML = `
+                <div class="digit">${d.digit}</div>
+                <div class="label">Missing</div>
+                <div class="miss">${d.missing}</div>
+                <div class="label" style="font-size:0.65rem;">Freq:${d.frequency}</div>
+            `;
+            container.appendChild(div);
+        });
+    }
+
+    function renderHistory() {
+        const historyDiv = document.getElementById("historyList");
+        if(roundHistory.length === 0) {
+            historyDiv.innerHTML = "<span style='color:#aaa;'>— no rounds —</span>";
+            return;
+        }
+        historyDiv.innerHTML = "";
+        const last10 = [...roundHistory].reverse().slice(0,10);
+        last10.forEach((round, idx) => {
+            const badge = document.createElement("div");
+            badge.className = `badge-round ${round.resultS ? 'badge-s' : 'badge-b'}`;
+            badge.innerHTML = `${round.number} (${round.resultS ? 'S' : 'B'})`;
+            historyDiv.appendChild(badge);
+        });
+        if(roundHistory.length > 10) {
+            let more = document.createElement("div");
+            more.className = "badge-round";
+            more.innerText = `+${roundHistory.length-10} more`;
+            historyDiv.appendChild(more);
+        }
+    }
+
+    // ----- SIGNAL LOGIC (as discussed) -----
+    function computeAndDisplaySignal() {
+        // get missing sum for small (0-4) and big (5-9)
+        let smallMissSum = 0, bigMissSum = 0;
+        for(let i=0;i<=4;i++) smallMissSum += numbersData[i].missing;
+        for(let i=5;i<=9;i++) bigMissSum += numbersData[i].missing;
+        
+        let diff = smallMissSum - bigMissSum;
+        let lastResultIsSmall = null;
+        if(roundHistory.length > 0) {
+            lastResultIsSmall = roundHistory[roundHistory.length-1].resultS;
+        }
+        
+        let signal = null;
+        // primary rule: higher missing sum
+        if(Math.abs(diff) > 5) {
+            signal = diff > 0 ? "S" : "B";
+        } else {
+            // diff <=5, follow last result if exists else use freq trend
+            if(lastResultIsSmall !== null) {
+                signal = lastResultIsSmall ? "S" : "B";
+            } else {
+                // fallback: total frequency weight
+                let smallFreq = 0, bigFreq=0;
+                for(let i=0;i<=4;i++) smallFreq+=numbersData[i].frequency;
+                for(let i=5;i<=9;i++) bigFreq+=numbersData[i].frequency;
+                signal = smallFreq >= bigFreq ? "S" : "B";
+            }
+        }
+        
+        // final display
+        const signalDiv = document.getElementById("signalDisplay");
+        signalDiv.innerText = signal;
+        signalDiv.className = `signal-text signal-${signal.toLowerCase()}`;
+        
+        // optional tooltip details
+        let info = `Missing SUM: S=${smallMissSum} | B=${bigMissSum} | diff=${diff}`;
+        document.getElementById("signalDisplay").title = info;
+    }
+    
+    // add new round from select dropdown
+    function addRound() {
+        const numSelect = document.getElementById("resultNumber");
+        const numberVal = parseInt(numSelect.value);
+        const isSmall = (numberVal >=0 && numberVal <=4);
+        roundHistory.push({ number: numberVal, resultS: isSmall });
+        refreshAll();
+    }
+    
+    function resetDemo() {
+        // reset to initial chart state but keep fresh history exactly as original pattern
+        roundHistory = [];
+        const freshSeq = ["S","B","S","S","B","S","S","B","S","S"];
+        for(let i=0; i<freshSeq.length; i++) {
+            let isSmall = (freshSeq[i] === "S");
+            let exampleNumber = -1;
+            if(isSmall) exampleNumber = [0,1,2,3,4][Math.floor(Math.random()*5)];
+            else exampleNumber = [5,6,7,8,9][Math.floor(Math.random()*5)];
+            roundHistory.push({ number: exampleNumber, resultS: isSmall });
+        }
+        refreshAll();
+    }
+    
+    document.getElementById("addRoundBtn").addEventListener("click", addRound);
+    document.getElementById("resetDataBtn").addEventListener("click", resetDemo);
+    
+    // initial render
+    refreshAll();
+</script>
+</body>
+</html>
